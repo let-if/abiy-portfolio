@@ -11,6 +11,9 @@ const schema = z.object({
   ADMIN_NAME: z.string().default('Admin'),
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
+    CLOUDINARY_CLOUD_NAME: z.string().min(1, 'Cloudinary cloud name is required'),
+  CLOUDINARY_API_KEY: z.string().min(1, 'Cloudinary API key is required'),
+  CLOUDINARY_API_SECRET: z.string().min(1, 'Cloudinary API secret is required'),
 });
 
 const parsed = schema.safeParse(process.env);
