@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+}
+
+enum ProjectStatus {
+  COMPLETED
+  IN_PROGRESS
+  PLANNED
+}
+
+enum ExperienceType {
+  INTERNSHIP
+  JOB
+  RESEARCH
+  VOLUNTEER
+  LEADERSHIP
+}
+
+// ---------- Auth ----------
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ---------- Singleton: hero + about + contact info ----------
+model Profile {
+  id           Int      @id @default(1)
+  fullName     String
+  headline     String?
+  title        String?
+  bio          String?  @db.Text
+  about        String?  @db.Text
+  avatarUrl    String?
+  resumeUrl    String?
+  email        String?
+  phone        String?
+  location     String?
+  university   String?
+  department   String?
+  majors       String[] @default([])
+  availability String?
+  updatedAt    DateTime @updatedAt
+}
+
+// Controls which sections appear on the front page, their order and titles
+model Section {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  title     String
+  subtitle  String?
+  visible   Boolean  @default(true)
+  order     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// Free-form site settings (theme, SEO, footer text...)
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- Content ----------
+model SocialLink {
+  id        String   @id @default(cuid())
+  platform  String
+  url       String
+  icon      String?
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Stat {
+  id        String   @id @default(cuid())
+  label     String
+  value     String
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  level     Int      @default(70)
+  icon      String?
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  summary     String
+  description String?       @db.Text
+  category    String?
+  coverImage  String?
+  images      String[]      @default([])
+  techStack   String[]      @default([])
+  githubUrl   String?
+  liveUrl     String?
+  status      ProjectStatus @default(COMPLETED)
+  featured    Boolean       @default(false)
+  published   Boolean       @default(true)
+  startDate   DateTime?
+  endDate     DateTime?
+  order       Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Experience {
+  id          String         @id @default(cuid())
+  organization String
+  role        String
+  type        ExperienceType @default(INTERNSHIP)
+  location    String?
+  description String?        @db.Text
+  startDate   DateTime
+  endDate     DateTime?
+  current     Boolean        @default(false)
+  order       Int            @default(0)
+  visible     Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Education {
+  id          String    @id @default(cuid())
+  institution String
+  degree      String
+  field       String?
+  description String?   @db.Text
+  gpa         String?
+  startDate   DateTime
+  endDate     DateTime?
+  current     Boolean   @default(false)
+  order       Int       @default(0)
+  visible     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Achievement {
+  id          String    @id @default(cuid())
+  title       String
+  issuer      String?
+  description String?   @db.Text
+  date        DateTime?
+  imageUrl    String?
+  url         String?
+  order       Int       @default(0)
+  visible     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Certification {
+  id            String    @id @default(cuid())
+  name          String
+  issuer        String
+  issueDate     DateTime?
+  expiryDate    DateTime?
+  credentialUrl String?
+  imageUrl      String?
+  order         Int       @default(0)
+  visible       Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Publication {
+  id        String    @id @default(cuid())
+  title     String
+  venue     String?
+  authors   String?
+  abstract  String?   @db.Text
+  year      Int?
+  url       String?
+  order     Int       @default(0)
+  visible   Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// ---------- Inbox + uploads ----------
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  body      String   @db.Text
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  filename     String   @unique
+  originalName String
+  url          String
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+}
